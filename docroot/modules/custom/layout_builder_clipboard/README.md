@@ -1,7 +1,7 @@
 # Layout Builder Clipboard
 
 An independent Drupal module developed in a Webspark sandbox. The current
-milestone adds private clipboard storage. Enabling the module
+milestone adds saved inline block duplication. Enabling the module
 does not add editor controls or change existing layouts.
 
 ## Verify in the sandbox
@@ -38,10 +38,26 @@ editor. Call `put('block', $snapshot)` or `put('section', $snapshot)` with a
 nonempty array from trusted server code. Reads via `get()` do not consume the
 item. Call `clear()` to remove it. Drupal manages expiration. This service
 does not grant permission to copy content or validate Layout Builder fields.
-The editor controls and independent content duplication are still pending.
+The editor controls are still pending.
 
 Run from the repository root with development dependencies installed.
 
 ```sh
-ddev exec vendor/bin/phpunit -c docroot/core/phpunit.xml.dist docroot/modules/custom/layout_builder_clipboard/tests/src/Unit
+ddev exec vendor/bin/phpunit -c /var/www/html/docroot/core/phpunit.xml.dist docroot/modules/custom/layout_builder_clipboard/tests/src/Unit
+```
+
+## Saved inline blocks
+
+The `layout_builder_clipboard.inline_block_duplicator` service accepts trusted
+Layout Builder components after the caller checks permissions. Store the result
+of `snapshot($component)` with `put('block', $snapshot)`. Each call to
+`duplicate($snapshot, $region)` creates a new unsaved component. The source
+revision must remain available. Media and linked nodes remain shared. This
+milestone excludes reusable blocks, unsaved edits, translated blocks and
+populated revision-reference fields. No page is modified by this service.
+
+Run both unit and kernel tests in DDEV using Drupal's isolated test tables.
+
+```sh
+ddev exec env SIMPLETEST_DB=mysql://db:db@db/db vendor/bin/phpunit -c /var/www/html/docroot/core/phpunit.xml.dist docroot/modules/custom/layout_builder_clipboard/tests/src
 ```

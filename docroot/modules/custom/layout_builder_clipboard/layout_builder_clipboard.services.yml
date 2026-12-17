@@ -2,3 +2,7 @@ services:
   layout_builder_clipboard.storage:
     class: Drupal\layout_builder_clipboard\ClipboardStorage
     arguments: ['@tempstore.private']
+
+  layout_builder_clipboard.inline_block_duplicator:
+    class: Drupal\layout_builder_clipboard\InlineBlockDuplicator
+    arguments: ['@entity_type.manager', '@uuid']
