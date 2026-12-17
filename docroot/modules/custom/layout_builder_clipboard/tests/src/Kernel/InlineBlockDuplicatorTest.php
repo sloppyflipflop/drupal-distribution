@@ -6,6 +6,7 @@ namespace Drupal\Tests\layout_builder_clipboard\Kernel;
 
 use Drupal\block_content\Entity\BlockContent;
 use Drupal\block_content\Entity\BlockContentType;
+use Drupal\Core\Session\UserSession;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\layout_builder\Plugin\Block\InlineBlock;
 use Drupal\layout_builder\SectionComponent;
@@ -106,6 +107,54 @@ final class InlineBlockDuplicatorTest extends KernelTestBase {
     self::assertCount(3, array_unique($entities));
     self::assertSame($snapshot, $component->toArray());
     self::assertSame('Later revision', BlockContent::load($block->id())->label());
+  }
+
+  /**
+   * Copies once, pastes twice and edits one copy using the registered services.
+   */
+  public function testClipboardRoundTrip(): void {
+    $account = $this->container->get('current_user');
+    $account->setAccount(new UserSession(['uid' => 101]));
+    $clipboard = $this->container->get('layout_builder_clipboard.storage');
+    $source = BlockContent::create(['type' => 'sample', 'info' => 'Source']);
+    $source->setNonReusable();
+    $source->save();
+    $component = new SectionComponent($this->container->get('uuid')->generate(), 'first', [
+      'id' => 'inline_block:sample',
+      'block_id' => $source->id(),
+      'block_revision_id' => $source->getRevisionId(),
+      'view_mode' => 'full',
+    ]);
+    $clipboard->put('block', $this->duplicator->snapshot($component));
+
+    // A second editor cannot read the first editor's clipboard.
+    $account->setAccount(new UserSession(['uid' => 102]));
+    self::assertNull($clipboard->get());
+    $account->setAccount(new UserSession(['uid' => 101]));
+
+    $ids = [];
+    foreach (['second', 'third'] as $region) {
+      $item = $clipboard->get();
+      self::assertSame('block', $item['kind']);
+      $copy = $this->duplicator->duplicate($item['snapshot'], $region);
+      $plugin = $copy->getPlugin();
+      self::assertInstanceOf(InlineBlock::class, $plugin);
+      $plugin->saveBlockContent();
+      $ids[] = $plugin->getConfiguration()['block_id'];
+    }
+    self::assertCount(3, array_unique([$source->id(), $ids[0], $ids[1]]));
+    $first = BlockContent::load($ids[0]);
+    $first->set('info', 'Edited first copy');
+    $first->save();
+    self::assertTrue($clipboard->clear());
+    self::assertNull($clipboard->get());
+
+    // Reload persisted entities so cached objects cannot mask a shared edit.
+    $storage = $this->container->get('entity_type.manager')->getStorage('block_content');
+    $storage->resetCache();
+    self::assertSame('Source', $storage->load($source->id())->label());
+    self::assertSame('Edited first copy', $storage->load($ids[0])->label());
+    self::assertSame('Source', $storage->load($ids[1])->label());
   }
 
   /**
