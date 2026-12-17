@@ -1,6 +1,6 @@
-# Drupal Distribution
+# Webspark Toolkit
 
-A Drupal development project for exploring, extending, and evaluating Arizona State University's Webspark platform.
+An independent collection of reusable Drupal projects for ASU Webspark, with a local sandbox for development and testing.
 
 ## Goals
 
@@ -20,7 +20,7 @@ A Drupal development project for exploring, extending, and evaluating Arizona St
 ## Local setup
 
 Start your Docker provider. From the repository root, run `ddev setup`.
-Use the project name `drupal-distribution` with the default DDEV MariaDB database
+Use the project name `webspark-toolkit` with the default DDEV MariaDB database
 (`db`) and DDEV-managed settings. Use a separate project name for other sites.
 This command is intended for local development only.
 

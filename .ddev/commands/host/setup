@@ -11,7 +11,7 @@ fail() {
 }
 
 [[ $# == 0 ]] || fail "Run ddev setup without arguments."
-[[ ${DDEV_PROJECT:-} == drupal-distribution ]] || fail "Expected the drupal-distribution DDEV project."
+[[ ${DDEV_PROJECT:-} == webspark-toolkit ]] || fail "Expected the webspark-toolkit DDEV project."
 cd "${DDEV_APPROOT:?Run this through DDEV}"
 [[ -f composer.lock && -f package-lock.json && -f docroot/modules/custom/playground_isolation/playground_isolation.info.yml ]] ||
   fail "Missing lockfiles or Playground Isolation. Check the project checkout."
@@ -60,7 +60,7 @@ ddev composer install --no-interaction
 ddev exec npm ci
 [[ $(table_count) == 0 ]] || fail "Database changed during setup."
 # Keep Drush's interactive confirmation. Never force a site reinstall.
-ddev drush site:install webspark --site-name="Webspark Playground" --account-name=admin
+ddev drush site:install webspark --site-name="Webspark Toolkit" --account-name=admin
 [[ $(ddev drush status --field=install-profile) == webspark ]] || fail "Unexpected installation profile."
 ddev drush pm:enable playground_isolation -y
 # Keep the confirmation so unexpected dependent modules can be reviewed.

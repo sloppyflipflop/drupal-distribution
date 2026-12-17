@@ -1,6 +1,6 @@
 {
-  "name": "sloppyflipflop/webspark-playground",
-  "description": "Independent Drupal development project built on ASU Webspark.",
+  "name": "sloppyflipflop/webspark-toolkit",
+  "description": "An independent collection of reusable Drupal projects for ASU Webspark, with a local sandbox for development and testing.",
   "type": "project",
   "license": "GPL-2.0-or-later",
   "repositories": [
