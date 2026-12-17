@@ -1,0 +1,8 @@
+name: 'Layout Builder Clipboard'
+type: module
+description: 'Provides a foundation for copying blocks and sections between Layout Builder pages.'
+package: 'Layout Builder'
+core_version_requirement: ^10.6
+dependencies:
+  - drupal:layout_builder
+  - drupal:block_content

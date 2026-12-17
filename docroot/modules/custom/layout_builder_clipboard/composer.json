@@ -1,0 +1,9 @@
+{
+    "name": "sloppyflipflop/layout-builder-clipboard",
+    "description": "A clipboard for Drupal Layout Builder blocks and sections.",
+    "type": "drupal-module",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "drupal/core": "^10.6"
+    }
+}
