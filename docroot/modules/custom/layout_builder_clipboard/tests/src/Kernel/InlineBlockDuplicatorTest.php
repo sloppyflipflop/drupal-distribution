@@ -158,7 +158,33 @@ final class InlineBlockDuplicatorTest extends KernelTestBase {
   }
 
   /**
-   * Rejects unsaved, missing and non-inline sources.
+   * Pending edits take precedence over the previous saved revision.
+   */
+  public function testDraftEdit(): void {
+    $block = BlockContent::create(['type' => 'sample', 'info' => 'Saved']);
+    $block->setNonReusable();
+    $block->save();
+    $block->set('info', 'Pending');
+    $component = new SectionComponent($this->container->get('uuid')->generate(), 'first', [
+      'id' => 'inline_block:sample',
+      'block_id' => $block->id(),
+      'block_revision_id' => $block->getRevisionId(),
+      'block_serialized' => serialize($block),
+    ]);
+    $snapshot = $this->duplicator->snapshot($component);
+    $block->set('info', 'Later');
+    $plugin = $this->duplicator->duplicate($snapshot, 'second')->getPlugin();
+    $plugin->saveBlockContent();
+    $id = $plugin->getConfiguration()['block_id'];
+    self::assertNotEquals($block->id(), $id);
+    $storage = $this->container->get('entity_type.manager')->getStorage('block_content');
+    $storage->resetCache();
+    self::assertSame('Saved', $storage->load($block->id())->label());
+    self::assertSame('Pending', $storage->load($id)->label());
+  }
+
+  /**
+   * Rejects malformed, missing and non-inline sources.
    */
   public function testUnsupportedSources(): void {
     foreach ([
