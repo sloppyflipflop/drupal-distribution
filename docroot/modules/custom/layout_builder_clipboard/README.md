@@ -1,7 +1,7 @@
 # Layout Builder Clipboard
 
-An independent Drupal module developed in a Webspark sandbox. This first
-milestone covers module discovery and installation. Enabling the module
+An independent Drupal module developed in a Webspark sandbox. The current
+milestone adds private clipboard storage. Enabling the module
 does not add editor controls or change existing layouts.
 
 ## Verify in the sandbox
@@ -29,4 +29,19 @@ the sandbox's Playground Isolation module.
 
 ```sh
 ddev drush pm:uninstall layout_builder_clipboard
+```
+
+## Private storage
+
+The service `layout_builder_clipboard.storage` keeps one temporary item per
+editor. Call `put('block', $snapshot)` or `put('section', $snapshot)` with a
+nonempty array from trusted server code. Reads via `get()` do not consume the
+item. Call `clear()` to remove it. Drupal manages expiration. This service
+does not grant permission to copy content or validate Layout Builder fields.
+The editor controls and independent content duplication are still pending.
+
+Run from the repository root with development dependencies installed.
+
+```sh
+ddev exec vendor/bin/phpunit -c docroot/core/phpunit.xml.dist docroot/modules/custom/layout_builder_clipboard/tests/src/Unit
 ```
