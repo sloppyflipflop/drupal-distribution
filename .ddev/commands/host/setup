@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+## Description: Prepare the local Webspark sandbox or verify an existing installation
+## Usage: setup
+## Example: ddev setup
+
+set -euo pipefail
+
+fail() {
+  printf 'Setup stopped. %s\n' "$*" >&2
+  exit 1
+}
+
+[[ $# == 0 ]] || fail "Run ddev setup without arguments."
+[[ ${DDEV_PROJECT:-} == drupal-distribution ]] || fail "Expected the drupal-distribution DDEV project."
+cd "${DDEV_APPROOT:?Run this through DDEV}"
+[[ -f composer.lock && -f package-lock.json && -f docroot/modules/custom/playground_isolation/playground_isolation.info.yml ]] ||
+  fail "Missing lockfiles or Playground Isolation. Check the project checkout."
+
+if [[ ${DDEV_PROJECT_STATUS:-} != running ]]; then
+  ddev start
+fi
+
+table_count() {
+  local count
+  count=$(ddev mysql -N -B -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'db'") ||
+    fail "Cannot inspect the local database."
+  [[ "$count" =~ ^[0-9]+$ ]] || fail "Unexpected table count. No installation attempted."
+  printf '%s' "$count"
+}
+
+disabled=(
+  asusf_installer_forms acquia_purge purge_drush purge_processor_cron
+  purge_processor_lateruntime purge_queuer_coretags purge_ui purge
+)
+
+check_site() {
+  local modules module
+  [[ $(ddev drush status --field=bootstrap) == Successful ]] || fail "Drupal bootstrap failed."
+  [[ $(ddev drush status --field=install-profile) == webspark ]] || fail "Expected the Webspark profile."
+  modules=$(ddev drush pm:list --status=enabled --type=module --format=list) ||
+    fail "Cannot read the module list."
+  grep -Fxq playground_isolation <<< "$modules" || fail "Playground Isolation is disabled."
+  for module in "${disabled[@]}"; do
+    if grep -Fxq "$module" <<< "$modules"; then
+      fail "$module is still enabled. Review the site manually."
+    fi
+  done
+  echo "Webspark is ready. Run ddev launch to open the sandbox."
+}
+
+tables=$(table_count)
+if [[ "$tables" != 0 ]]; then
+  echo "Existing database ($tables tables). Checking only."
+  check_site
+  exit 0
+fi
+
+echo "Empty local database. Installing locked dependencies."
+ddev composer install --no-interaction
+ddev exec npm ci
+[[ $(table_count) == 0 ]] || fail "Database changed during setup."
+# Keep Drush's interactive confirmation. Never force a site reinstall.
+ddev drush site:install webspark --site-name="Webspark Playground" --account-name=admin
+[[ $(ddev drush status --field=install-profile) == webspark ]] || fail "Unexpected installation profile."
+ddev drush pm:enable playground_isolation -y
+# Keep the confirmation so unexpected dependent modules can be reviewed.
+ddev drush pm:uninstall "${disabled[@]}"
+ddev drush cr
+check_site
