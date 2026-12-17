@@ -1,41 +1,41 @@
 # Webspark Toolkit
 
-An independent collection of reusable Drupal projects for ASU Webspark,
-with a local sandbox for development and testing.
+I use Webspark Toolkit to build, test and share Drupal projects for ASU
+Webspark. You can use each project on its own or try it in the
+[local sandbox](sandbox/).
 
-[Packages](packages/) · [Themes](packages/themes/) · [Distributions](distributions/) · [Run the sandbox](sandbox/) · [Install the clipboard](packages/modules/layout_builder_clipboard/#installation)
+## Layout Builder Clipboard
 
-## Projects
+While redesigning pages in Webspark, I kept recreating the same components
+from scratch. I wanted to reuse the design and still be able to change
+the content on each page.
 
-| Project | What editors can do | Status |
-| --- | --- | --- |
-| [Layout Builder Clipboard](packages/modules/layout_builder_clipboard/) | Copy a saved or draft inline block and paste independent copies across pages. | Experimental |
+I built [Layout Builder Clipboard](packages/modules/layout_builder_clipboard/)
+so you can copy a component and paste it wherever you need it on the same
+site. For example, you can copy a Quote block to another page, then change
+the quote and the speaker's name without affecting the original.
 
-The clipboard can be installed independently. Its [source and tests](packages/modules/layout_builder_clipboard/) live together.
+The module is experimental. Try it on a development site before using it
+on a live site.
 
-## Try the clipboard locally
+- [Install the module on your own site](packages/modules/layout_builder_clipboard/README.md#installation)
+- [Copy and paste your first block](packages/modules/layout_builder_clipboard/README.md#copy-and-paste-a-block)
+- [See what stays shared](packages/modules/layout_builder_clipboard/README.md#what-changes-when-you-edit-a-copy)
 
-From the repository root with Docker and DDEV running, use the following
-commands. Review the [setup notes](sandbox/) first if reusing a database.
+## Try the toolkit locally
 
-```sh
-ddev setup
-ddev drush en layout_builder_clipboard -y
-ddev launch
-```
+The sandbox runs Webspark on your computer so you can try changes without
+affecting a live site. Follow the [setup guide](sandbox/) to get started.
 
-Open a page in Layout Builder, add a block and choose **Copy block** from
-its pencil menu. Choose **Paste block** beside **Add block** in another
-region. Save the layout when ready. Section copying is planned.
+## Explore the repository
 
-## Repository guide
-
-| Directory | Purpose |
+| If you want to… | Start here |
 | --- | --- |
-| [distributions/](distributions/) | Stock Webspark profile selection and starter export. |
-| [packages/](packages/) | Reusable code and configuration. Start here to review or extract a feature. |
-| [sandbox/](sandbox/) | Local setup, environment checks and sandbox-only Drupal code. |
-| [docroot/](docroot/) | Public site files served by the web server. Relative links expose the modules to Drupal. |
+| Find a reusable project | [Package guide](packages/) |
+| Review the clipboard code or run its tests | [Clipboard developer guide](packages/modules/layout_builder_clipboard/DEVELOPMENT.md) |
+| Try a theme you're building | [Theme setup](packages/themes/) |
+| See how the sandbox uses Webspark | [Distribution guide](distributions/) |
+| Write documentation for a new project | [Writing guide](docs/writing.md) |
 
-Run DDEV, Composer and npm from the repository root. The root lockfiles,
-Webspark dependencies and DDEV configuration support the local site.
+This is an independent personal project. For the official Webspark package,
+see [ASU Web Platforms on Packagist](https://packagist.org/packages/asuwebplatforms/webspark).
