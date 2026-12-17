@@ -31,3 +31,12 @@
 
 # Keep project configuration and custom code tracked
 !/package.json
+
+
+# DDEV generated certificates and routing configuration
+/.ddev/traefik/certs/
+/.ddev/traefik/config/webspark-playground.yaml
+
+# Drupal scaffold files
+/docroot/sites/default/default.services.yml
+/docroot/sites/default/default.settings.php
