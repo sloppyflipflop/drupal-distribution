@@ -1,0 +1,12 @@
+actions:
+  js:
+    js/actions.js: {}
+  css:
+    component:
+      css/actions.css: {}
+  dependencies:
+    - core/drupal
+    - core/drupal.ajax
+    - core/drupal.announce
+    - core/drupalSettings
+    - core/once

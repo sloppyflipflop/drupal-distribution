@@ -1,0 +1,7 @@
+layout_builder_clipboard.copy_block:
+  title: 'Copy block'
+  route_name: layout_builder_clipboard.copy_block
+  group: layout_builder_block
+  options:
+    attributes:
+      class: ['js-lbc-copy']

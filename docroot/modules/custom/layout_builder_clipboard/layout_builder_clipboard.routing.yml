@@ -1,0 +1,49 @@
+layout_builder_clipboard.copy_block:
+  path: '/layout_builder/clipboard/copy/{section_storage_type}/{section_storage}/{delta}/{region}/{uuid}'
+  defaults:
+    _form: '\Drupal\layout_builder_clipboard\Form\CopyBlockForm'
+    _title: 'Copy block'
+  requirements:
+    _layout_builder_access: 'view'
+    _permission: 'create and edit custom blocks'
+    _custom_access: '\Drupal\layout_builder_clipboard\Form\CopyBlockForm::access'
+    delta: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      section_storage:
+        layout_builder_tempstore: TRUE
+
+layout_builder_clipboard.quick_copy:
+  path: '/layout_builder/clipboard/copy/{section_storage_type}/{section_storage}/{delta}/{region}/{uuid}/quick'
+  methods: [POST]
+  defaults:
+    _controller: '\Drupal\layout_builder_clipboard\Form\CopyBlockForm::quickCopy'
+  requirements:
+    _layout_builder_access: 'view'
+    _permission: 'create and edit custom blocks'
+    _custom_access: '\Drupal\layout_builder_clipboard\Form\CopyBlockForm::access'
+    _csrf_request_header_token: 'TRUE'
+    delta: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      section_storage:
+        layout_builder_tempstore: TRUE
+
+layout_builder_clipboard.paste_block:
+  path: '/layout_builder/clipboard/paste/{section_storage_type}/{section_storage}/{delta}/{region}'
+  methods: [POST]
+  defaults:
+    _controller: '\Drupal\layout_builder_clipboard\Controller\PasteBlockController::paste'
+  requirements:
+    _layout_builder_access: 'view'
+    _permission: 'create and edit custom blocks'
+    _csrf_request_header_token: 'TRUE'
+    section_storage_type: 'overrides'
+    delta: '\d+'
+  options:
+    _admin_route: TRUE
+    parameters:
+      section_storage:
+        layout_builder_tempstore: TRUE

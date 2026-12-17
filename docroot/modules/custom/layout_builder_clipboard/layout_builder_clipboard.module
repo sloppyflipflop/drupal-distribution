@@ -1,0 +1,36 @@
+<?php
+
+/**
+ * @file
+ * Integrates clipboard actions with Layout Builder.
+ */
+
+use Drupal\Core\Access\CsrfRequestHeaderAccessCheck;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\layout_builder\Form\OverridesEntityForm;
+use Drupal\layout_builder_clipboard\Render\ClipboardMenu;
+
+/**
+ * Implements hook_element_info_alter().
+ */
+function layout_builder_clipboard_element_info_alter(array &$types): void {
+  if (isset($types['layout_builder'])) {
+    $types['layout_builder']['#pre_render'][] = [ClipboardMenu::class, 'preRender'];
+  }
+}
+
+/**
+ * Implements hook_form_alter().
+ */
+function layout_builder_clipboard_form_alter(array &$form, FormStateInterface $form_state, $form_id): void {
+  if (!$form_state->getFormObject() instanceof OverridesEntityForm) {
+    return;
+  }
+  $form['#attached']['library'][] = 'layout_builder_clipboard/actions';
+  $form['#attached']['drupalSettings']['layoutBuilderClipboard']['token'] = \Drupal::csrfToken()
+    ->get(CsrfRequestHeaderAccessCheck::TOKEN_KEY);
+  $item = \Drupal::service('layout_builder_clipboard.storage')->get();
+  $form['#attached']['drupalSettings']['layoutBuilderClipboard']['ready'] = isset($item['snapshot']['source']['delta'])
+    && $item['kind'] === 'block';
+  $form['#cache']['max-age'] = 0;
+}
