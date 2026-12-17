@@ -1,41 +1,41 @@
 # Webspark Toolkit
 
-An independent collection of reusable Drupal projects for ASU Webspark, with a local sandbox for development and testing.
+An independent collection of reusable Drupal projects for ASU Webspark,
+with a local sandbox for development and testing.
 
-## Goals
+[Packages](packages/) · [Themes](packages/themes/) · [Distributions](distributions/) · [Run the sandbox](sandbox/) · [Install the clipboard](packages/modules/layout_builder_clipboard/#installation)
 
-- Build on ASU's official Webspark distribution and components.
-- Explore Drupal architecture, configuration, and site-building workflows.
-- Develop accessibility and usability improvements.
-- Evaluate performance and maintainability.
-- Create custom functionality without modifying upstream ASU modules.
+## Projects
 
-## Development environment
+| Project | What editors can do | Status |
+| --- | --- | --- |
+| [Layout Builder Clipboard](packages/modules/layout_builder_clipboard/) | Copy a saved or draft inline block and paste independent copies across pages. | Experimental |
 
-- Drupal and ASU Webspark
-- DDEV
-- Composer
-- Git
+The clipboard can be installed independently. Its [source and tests](packages/modules/layout_builder_clipboard/) live together.
 
-## Local setup
+## Try the clipboard locally
 
-Start your Docker provider. From the repository root, run `ddev setup`.
-Use the project name `webspark-toolkit` with the default DDEV MariaDB database
-(`db`) and DDEV-managed settings. Use a separate project name for other sites.
-This command is intended for local development only.
+From the repository root with Docker and DDEV running, use the following
+commands. Review the [setup notes](sandbox/) first if reusing a database.
 
-- **Existing database** — Checks Drupal bootstrap, the Webspark profile and
-  expected modules. Skips dependency installation and all site changes. For a
-  fresh checkout using an existing database, run `ddev composer install` and
-  `ddev exec npm ci` first if dependencies are missing.
-- **Empty database** — Installs locked Composer and npm dependencies, then
-  installs Webspark. Review Drush prompts. Cancel if any existing tables would
-  be dropped. Setup enables Playground Isolation and requests removal of the
-  SiteFactory installer and seven Purge extensions. Cancel if the removal list
-  includes unrelated extensions. CAS stays installed.
-- **Interrupted installation** — A nonempty database switches the next run to
-  verification only. Inspect `ddev drush status` and the enabled module list
-  before resuming any unfinished steps manually.
+```sh
+ddev setup
+ddev drush en layout_builder_clipboard -y
+ddev launch
+```
 
-Open the site with `ddev launch`. For administrator access, run
-`ddev drush uli --no-browser` and open the one-time URL privately.
+Open a page in Layout Builder, add a block and choose **Copy block** from
+its pencil menu. Choose **Paste block** beside **Add block** in another
+region. Save the layout when ready. Section copying is planned.
+
+## Repository guide
+
+| Directory | Purpose |
+| --- | --- |
+| [distributions/](distributions/) | Stock Webspark profile selection and starter export. |
+| [packages/](packages/) | Reusable code and configuration. Start here to review or extract a feature. |
+| [sandbox/](sandbox/) | Local setup, environment checks and sandbox-only Drupal code. |
+| [docroot/](docroot/) | Public site files served by the web server. Relative links expose the modules to Drupal. |
+
+Run DDEV, Composer and npm from the repository root. The root lockfiles,
+Webspark dependencies and DDEV configuration support the local site.

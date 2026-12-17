@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Verify the same module paths on the host and in the DDEV web container.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+check_link() {
+  local path=$1 link=$2
+  if [[ ! -L "$link" || ! "$link" -ef "$path" || ! -f "$path/${path##*/}.info.yml" ]]; then
+    echo "Expected $link to link to $path. Check Git symlink support." >&2
+    exit 1
+  fi
+  echo "OK  $link -> $path"
+}
+check_link packages/modules/layout_builder_clipboard docroot/modules/custom/layout_builder_clipboard
+check_link sandbox/modules/playground_isolation docroot/modules/custom/playground_isolation
+for link in docroot/themes/custom/*; do
+  [[ -L "$link" ]] || continue
+  case "$(readlink "$link")" in
+    ../../../packages/themes/*) check_link "packages/themes/${link##*/}" "$link" ;;
+  esac
+done

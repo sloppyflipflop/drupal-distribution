@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Stream a ZIP from one committed revision. No database or local files.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+[[ ! -t 1 ]] || { echo 'Redirect output to a ZIP file.' >&2; exit 1; }
+rev=$(git rev-parse HEAD)
+paths=()
+while IFS= read -r path; do
+  [[ -n "$path" ]] || continue
+  git cat-file -e "$rev:$path" || exit 1
+  paths+=("$path")
+done < <(git show "$rev:distributions/webspark/starter-files")
+[[ ${#paths[@]} -gt 0 ]] || exit 1
+git archive --format=zip --prefix=webspark-starter/ "$rev" -- "${paths[@]}"

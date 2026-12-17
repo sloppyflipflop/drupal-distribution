@@ -1,8 +1,16 @@
 # Layout Builder Clipboard
 
-An independent Drupal module developed in a Webspark sandbox. The current
-milestone adds a Copy block action for saved and draft inline blocks. Copying
-does not change existing layouts.
+Copy a saved or draft inline block from its pencil menu. Paste independent
+copies into permitted regions on the same page or another page. Each editor
+has one private clipboard. Copying another block replaces the previous item.
+Section copying is planned.
+
+## Installation
+
+Requires Drupal 10.6 with Layout Builder and Block Content. Place this
+directory under the site's custom modules directory and enable
+`layout_builder_clipboard`. The module has no dependency on Playground
+Isolation. Use a development site to verify field compatibility.
 
 ## Verify in the sandbox
 
@@ -17,13 +25,6 @@ ddev drush pm:list --type=module --status=enabled --format=list | grep -Fx layou
 
 Both list commands should print `layout_builder_clipboard`. The first checks
 discovery. The second checks that the module is enabled.
-
-## Planned behavior
-
-Each editor can copy one block or section at a time and paste it repeatedly
-within the same site. Each paste should create independent editable content
-while preserving references to shared media. The module should work without
-the sandbox's Playground Isolation module.
 
 ## Uninstall
 

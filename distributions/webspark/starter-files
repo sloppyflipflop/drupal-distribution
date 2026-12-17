@@ -1,0 +1,17 @@
+composer.json
+composer.lock
+composer.patches.json
+custom-dependencies/composer.json
+custom-dependencies/patches.custom.json
+webspark-dependencies/patches.webspark.json
+webspark-dependencies/patches
+webspark-dependencies/scripts
+.prettierignore
+.prettierrc.js
+package.json
+package-lock.json
+docroot/.gitignore
+docroot/modules/.gitignore
+docroot/profiles/.gitignore
+docroot/sites/.gitignore
+docroot/themes/.gitignore

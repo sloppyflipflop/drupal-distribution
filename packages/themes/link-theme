@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Expose one theme to the sandbox without installing it or changing defaults.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+name=${1:-}
+[[ $# == 1 && "$name" =~ ^[a-z][a-z0-9_]*$ ]] || { echo 'Provide one theme machine name.' >&2; exit 1; }
+source="packages/themes/$name"
+target="docroot/themes/custom/$name"
+[[ -d "$source" && ! -L "$source" && -f "$source/$name.info.yml" ]] || { echo "Missing theme package $source" >&2; exit 1; }
+[[ ! -L docroot/themes/custom && ! -e "$target" && ! -L "$target" ]] || { echo "Check existing path $target" >&2; exit 1; }
+mkdir -p docroot/themes/custom
+ln -s "../../../$source" "$target"
+echo "Linked $name. Run ddev drush cr to refresh discovery."
