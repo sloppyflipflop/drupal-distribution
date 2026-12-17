@@ -1,4 +1,4 @@
-name: webspark-playground
+name: drupal-distribution
 type: drupal10
 docroot: docroot
 php_version: "8.3"
