@@ -40,3 +40,6 @@
 # Drupal scaffold files
 /docroot/sites/default/default.services.yml
 /docroot/sites/default/default.settings.php
+
+# Drupal automated testing artifacts
+/docroot/sites/simpletest/
